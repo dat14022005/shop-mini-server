@@ -50,10 +50,13 @@ GET {{baseUrl}}/api/products/6
 ### Kiểm tra đường dẫn không tồn tại (404)
 GET {{baseUrl}}/api/xyz
 
-### Lấy danh sách danh mục không trùng (200)
+### Bài tập về nhà Lab 5 — Lấy danh sách danh mục (200)
+# Trả về mảng tên danh mục không trùng từ danh sách sản phẩm hiện tại.
 GET {{baseUrl}}/api/categories
 
 ### Cập nhật riêng tồn kho (200)
+# Body chỉ có trường stock, là số nguyên không âm. Các trường khác giữ nguyên.
+# Nếu ID sản phẩm không tồn tại, API trả 404.
 PATCH {{baseUrl}}/api/products/1/stock
 Content-Type: application/json
 
@@ -62,6 +65,7 @@ Content-Type: application/json
 }
 
 ### Từ chối tồn kho âm (400)
+# Request này bị từ chối và tồn kho của sản phẩm giữ nguyên.
 PATCH {{baseUrl}}/api/products/1/stock
 Content-Type: application/json
 
@@ -70,6 +74,9 @@ Content-Type: application/json
 }
 
 ### Từ chối sửa sản phẩm với giá âm (400)
+# PUT vẫn cho phép sửa từng trường. Sau khi gộp dữ liệu, tên và danh mục
+# phải có nội dung, còn giá phải là số không âm như khi tạo sản phẩm.
+# Nếu dữ liệu sai, API trả 400 và giữ nguyên sản phẩm.
 PUT {{baseUrl}}/api/products/1
 Content-Type: application/json
 
