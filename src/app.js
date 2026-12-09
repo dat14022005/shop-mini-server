@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { getCategories } from "./controllers/product.controller.js";
 import productRoutes from "./routes/product.routes.js";
 
 const app = express();
@@ -12,6 +13,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/products", productRoutes);
+app.get("/api/categories", getCategories);
 
 app.use((req, res) => {
   res.status(404).json({

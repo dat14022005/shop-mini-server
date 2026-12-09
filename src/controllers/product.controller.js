@@ -1,5 +1,17 @@
 import { products, generateId } from "../data/products.js";
 
+const invalidProductMessage = "Thiếu name, category hoặc price không hợp lệ";
+
+function hasValidProductFields({ name, price, category }) {
+  return typeof name === "string" && name.trim().length > 0 &&
+    Number.isFinite(price) && price >= 0 &&
+    typeof category === "string" && category.trim().length > 0;
+}
+
+export function getCategories(req, res) {
+  return res.json([...new Set(products.map((product) => product.category))]);
+}
+
 export function getAll(req, res) {
   const { keyword = "", category } = req.query;
   if (typeof keyword !== "string" || (category !== undefined && typeof category !== "string")) {
@@ -24,12 +36,8 @@ export function getById(req, res) {
 
 export function create(req, res) {
   const { name, price, category, stock = 0 } = req.body ?? {};
-  if (
-    typeof name !== "string" || !name.trim() ||
-    !Number.isFinite(price) || price < 0 ||
-    typeof category !== "string" || !category.trim()
-  ) {
-    return res.status(400).json({ message: "Thiếu name, category hoặc price không hợp lệ" });
+  if (!hasValidProductFields({ name, price, category })) {
+    return res.status(400).json({ message: invalidProductMessage });
   }
 
   const product = { id: generateId(), name, price, category, stock };
@@ -43,8 +51,32 @@ export function update(req, res) {
     return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
   }
 
-  products[index] = { ...products[index], ...req.body, id: products[index].id };
-  return res.json(products[index]);
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res.status(400).json({ message: "Dữ liệu cập nhật phải là đối tượng JSON" });
+  }
+
+  const updated = { ...products[index], ...req.body, id: products[index].id };
+  if (!hasValidProductFields(updated)) {
+    return res.status(400).json({ message: invalidProductMessage });
+  }
+
+  products[index] = updated;
+  return res.json(updated);
+}
+
+export function updateStock(req, res) {
+  const product = products.find((item) => item.id === Number(req.params.id));
+  if (!product) {
+    return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
+  }
+
+  const body = req.body ?? {};
+  if (Object.keys(body).length !== 1 || !Number.isInteger(body.stock) || body.stock < 0) {
+    return res.status(400).json({ message: "Chỉ gửi stock là số nguyên không âm" });
+  }
+
+  product.stock = body.stock;
+  return res.json(product);
 }
 
 export function remove(req, res) {
