@@ -1,0 +1,51 @@
+@baseUrl = http://localhost:4000
+
+### Kiểm tra server
+GET {{baseUrl}}/api/health
+
+### Lấy tất cả sản phẩm
+GET {{baseUrl}}/api/products
+
+### Tìm theo tên và danh mục
+GET {{baseUrl}}/api/products?keyword=thun&category=Th%E1%BB%9Di%20trang
+
+### Lấy sản phẩm theo ID
+GET {{baseUrl}}/api/products/2
+
+### Thêm sản phẩm (201)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Mũ lưỡi trai",
+  "price": 99000,
+  "category": "Phụ kiện",
+  "stock": 30
+}
+
+### Thêm sản phẩm sai dữ liệu (400)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+### Cập nhật sản phẩm
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+  "price": 135000,
+  "stock": 10
+}
+
+### Xóa sản phẩm (204)
+DELETE {{baseUrl}}/api/products/6
+
+### Kiểm tra sản phẩm vừa xóa (404)
+GET {{baseUrl}}/api/products/6
+
+### Kiểm tra đường dẫn không tồn tại (404)
+GET {{baseUrl}}/api/xyz
