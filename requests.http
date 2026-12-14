@@ -1,85 +1,140 @@
-@baseUrl = http://localhost:4000
+@api = http://localhost:4000/api
 
-### Kiểm tra server
-GET {{baseUrl}}/api/health
+### Kiểm tra server (200)
+GET {{api}}/health
 
-### Lấy tất cả sản phẩm
-GET {{baseUrl}}/api/products
+### Lấy danh mục (200)
+GET {{api}}/categories
 
-### Tìm theo tên và danh mục
-GET {{baseUrl}}/api/products?keyword=thun&category=Th%E1%BB%9Di%20trang
+### Phân trang, sắp xếp theo giá (200)
+GET {{api}}/products?page=1&limit=4&sort=price_asc
 
-### Lấy sản phẩm theo ID
-GET {{baseUrl}}/api/products/2
+### Tìm sản phẩm không phân biệt dấu (200)
+GET {{api}}/products?keyword=ao
 
-### Thêm sản phẩm (201)
-POST {{baseUrl}}/api/products
+### Lọc theo danh mục (200)
+GET {{api}}/products?categoryId=2&sort=price_desc
+
+### Truy vấn không hợp lệ (400)
+GET {{api}}/products?sort=abc&page=0
+
+### Lấy áo thun theo ID (200)
+GET {{api}}/products/1
+
+### Thêm sản phẩm hợp lệ (201)
+# @name createProduct
+POST {{api}}/products
 Content-Type: application/json
 
 {
   "name": "Mũ lưỡi trai",
   "price": 99000,
-  "category": "Phụ kiện",
-  "stock": 30
+  "stock": 30,
+  "categoryId": 4
 }
+
+### Xóa sản phẩm mới (204)
+DELETE {{api}}/products/{{createProduct.response.body.$.id}}
 
 ### Thêm sản phẩm sai dữ liệu (400)
-POST {{baseUrl}}/api/products
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "",
-  "price": -5
-}
-
-### Cập nhật sản phẩm
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-  "price": 135000,
-  "stock": 10
-}
-
-### Xóa sản phẩm (204)
-DELETE {{baseUrl}}/api/products/6
-
-### Kiểm tra sản phẩm vừa xóa (404)
-GET {{baseUrl}}/api/products/6
-
-### Kiểm tra đường dẫn không tồn tại (404)
-GET {{baseUrl}}/api/xyz
-
-### Bài tập về nhà Lab 5 — Lấy danh sách danh mục (200)
-# Trả về mảng tên danh mục không trùng từ danh sách sản phẩm hiện tại.
-GET {{baseUrl}}/api/categories
-
-### Cập nhật riêng tồn kho (200)
-# Body chỉ có trường stock, là số nguyên không âm. Các trường khác giữ nguyên.
-# Nếu ID sản phẩm không tồn tại, API trả 404.
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-  "stock": 25
-}
-
-### Từ chối tồn kho âm (400)
-# Request này bị từ chối và tồn kho của sản phẩm giữ nguyên.
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-  "stock": -1
-}
-
-### Từ chối sửa sản phẩm với giá âm (400)
-# PUT vẫn cho phép sửa từng trường. Sau khi gộp dữ liệu, tên và danh mục
-# phải có nội dung, còn giá phải là số không âm như khi tạo sản phẩm.
-# Nếu dữ liệu sai, API trả 400 và giữ nguyên sản phẩm.
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
+  "name": "A",
   "price": -1
+}
+
+### Danh mục không tồn tại (400)
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "name": "Mũ lưỡi trai",
+  "price": 99000,
+  "categoryId": 99
+}
+
+### Đổi giá áo để kiểm tra tổng tiền đơn hàng (200)
+PUT {{api}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Áo thun basic",
+  "price": 135000,
+  "image": "https://placehold.co/400x300?text=Ao+thun",
+  "description": "Áo thun cotton 100%, form regular, thấm hút mồ hôi tốt.",
+  "stock": 12,
+  "categoryId": 1
+}
+
+### Đặt 2 áo và 1 bình (201)
+# @name createOrder
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách Lab 6",
+  "phone": "0900000000",
+  "address": "123 Đường Mẫu",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 4, "quantity": 1 }
+  ]
+}
+
+### Xem đơn vừa tạo (200)
+GET {{api}}/orders/{{createOrder.response.body.$.id}}
+
+### Đặt 50 quần jean vượt tồn kho (409)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách Lab 6",
+  "phone": "0900000000",
+  "address": "123 Đường Mẫu",
+  "items": [{ "productId": 2, "quantity": 50 }]
+}
+
+### Xóa sản phẩm đã có trong đơn (409)
+DELETE {{api}}/products/1
+
+### Đơn không tồn tại (404)
+GET {{api}}/orders/2147483647
+
+### Bài tập về nhà — Lọc đơn chờ xác nhận (200)
+GET {{api}}/orders?status=pending
+
+### Xác nhận đơn vừa tạo (200)
+PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### Hủy đơn và hoàn tồn kho (200)
+# Chạy lại request này để kiểm tra tồn kho chỉ được hoàn một lần.
+PATCH {{api}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### Từ chối trạng thái không hợp lệ (400)
+GET {{api}}/orders?status=invalid
+
+### Thêm một đơn hàng
+POST http://localhost:4000/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Nguyễn Văn Ban",
+  "phone": "0900000000",
+  "address": "123 Đường Mẫu",
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
 }
